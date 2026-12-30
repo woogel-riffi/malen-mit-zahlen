@@ -1,7 +1,7 @@
 // Soft plucked tones in a wide echo. The position in the picture chooses the note,
 // so a wipe across the canvas sounds like a harp.
 import { setting } from './store.js';
-let ctx, bus, on = setting('sound') === '1', last = 0, lastNote = -1;
+let ctx, bus, rest, on = setting('sound') === '1', last = 0, lastNote = -1;
 const SCALE = [0, 2, 4, 7, 9]; // major pentatonic: every combination sounds calm
 const hz = i => 146.83 * 2 ** ((SCALE[i % 5] + 12 * Math.floor(i / 5)) / 12);
 function init() {
@@ -23,9 +23,12 @@ function pluck(f, when = 0, vol = .16, dur = 1.7) {
     o.connect(g).connect(bus); o.start(t); o.stop(t + d + .05);
   }
 }
-const ready = () => { if (!on) return false; init(); if (ctx?.state === 'suspended') ctx.resume(); return !!ctx; };
+// Saves battery: the audio engine sleeps once the echo has faded, and wakes with the next tone.
+const sleep = () => { clearTimeout(rest); if (ctx?.state === 'running') ctx.suspend().catch(() => {}); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); });
+const ready = () => { if (!on) return false; init(); if (!ctx) return false; if (ctx.state !== 'running') ctx.resume().catch(() => {}); clearTimeout(rest); rest = setTimeout(sleep, 8000); return true; };
 export const isOn = () => on;
-export function setOn(v) { on = v; setting('sound', v ? '1' : '0'); if (v && ready()) [5, 9, 12].forEach((n, i) => pluck(hz(n), i * .14)); }
+export function setOn(v) { on = v; setting('sound', v ? '1' : '0'); if (!v) sleep(); if (v && ready()) [5, 9, 12].forEach((n, i) => pluck(hz(n), i * .14)); }
 export function paint(x, y) { // x, y from 0 to 1
   const now = performance.now(); if (now - last < 95 || !ready()) return;
   let n = 5 + Math.round(x * 7 + (1 - y) * 4); if (n === lastNote) n += Math.random() < .5 ? 1 : 2;

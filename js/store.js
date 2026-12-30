@@ -39,6 +39,8 @@ async function del(s, id) { mem[s].delete(id); forget(key(s, id)); return run(s,
 // progress = { order: Uint16Array of cell indexes in the order they were painted, done, t, ms: painting time }
 export const progress = id => mem.progress.get(id);
 export const saveProgress = (id, order, done, ms) => put('progress', id, { order: Uint16Array.from(order), done, ms, t: Date.now() });
+// When the page closes there is no time to wait for the database: leave a copy that load() picks up. The next save removes it.
+export const keep = (id, order, done, ms) => { try { localStorage.setItem(key('progress', id), pack({ order: Uint16Array.from(order), done, ms, t: Date.now() })); } catch { /* the normal save may still work */ } };
 // Painted before the game kept time: counts as 30 minutes, which is easy to beat.
 const UNKNOWN = 30 * 60e3;
 export const time = id => { const g = progress(id); return g?.order.length ? g.ms ?? UNKNOWN : 0; };

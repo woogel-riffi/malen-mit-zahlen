@@ -78,9 +78,9 @@ const run = () => { if (cur && !cur.done && !cur.from && painter.order.length &&
 const pause = () => { if (cur?.from) { cur.ms = elapsed(); cur.from = 0; saveT ||= 1; } }; // 1: something to save
 const span = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), two = n => String(n).padStart(2, '0'); return (h ? h + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60); };
 function showClock() {
-  clearInterval(ticker); clock.hidden = !timed() || !cur || cur.done; if (clock.hidden) return;
+  clearTimeout(ticker); clock.hidden = !timed() || !cur || cur.done; if (clock.hidden) return;
   clock.classList.toggle('open', shown); clock.ariaPressed = String(shown); clock.innerHTML = icons.clock;
-  if (shown) { const t = el('span'); clock.append(t); const tick = () => { if (cur) t.textContent = span(elapsed()); }; tick(); ticker = setInterval(tick, 200); }
+  if (shown) { const t = el('span'); clock.append(t); const tick = () => { if (!cur) return; const ms = elapsed(); t.textContent = span(ms); ticker = setTimeout(tick, document.hidden || !cur.from ? 1000 : 1010 - ms % 1000); }; tick(); }
 }
 clock.onclick = () => { shown = !shown; showClock(); };
 function openPicture(p) {
@@ -92,7 +92,7 @@ function openPicture(p) {
   palette.scrollLeft = 0; pick(+palette.firstChild?.dataset.n);
 }
 const pot = n => $(`.pot[data-n="${n}"]`, palette);
-function ring(n) { const b = pot(n); if (!b) return; const q = 1 - painter.left[n] / painter.count[n]; b.style.setProperty('--p', q * 100 + '%'); b.ariaLabel = `Farbe ${n}, noch ${painter.left[n]} Felder`; }
+function ring(n) { const b = pot(n); if (!b) return; const q = Math.floor(100 - painter.left[n] / painter.count[n] * 100) + '%'; if (b.q !== q) b.style.setProperty('--p', b.q = q); b.ariaLabel = `Farbe ${n}, noch ${painter.left[n]} Felder`; }
 function pick(n) {
   if (!n) return; painter.setColor(n); $$('.pot', palette).forEach(b => { b.ariaPressed = String(+b.dataset.n === n); ring(+b.dataset.n); });
   const b = pot(n); palette.scrollTo({ left: b.offsetLeft - palette.clientWidth / 2 + 31, behavior: calm() ? 'auto' : 'smooth' });
@@ -100,7 +100,7 @@ function pick(n) {
 let ringRaf;
 function onFill(k, n) {
   run();
-  sound.paint((k % cur.p.w) / cur.p.w, (k / cur.p.w | 0) / cur.p.h); saveT ||= setTimeout(save, 700);
+  sound.paint((k % cur.p.w) / cur.p.w, (k / cur.p.w | 0) / cur.p.h); saveT ||= setTimeout(save, 3000);
   if (!ringRaf) ringRaf = requestAnimationFrame(() => { ringRaf = 0; ring(painter.color); });
   if (painter.left[n]) return;
   const b = pot(n), id = cur; if (painter.left.every(v => !v)) return complete();
@@ -154,7 +154,7 @@ function dialog(title, ...kids) {
 dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 $$('[data-act=settings]').forEach(b => { b.onclick = settings; });
 function toggle(text, get, set) { const b = btn('', text, () => { set(!get()); b.ariaChecked = String(get()); }, 'switch'); b.setAttribute('role', 'switch'); b.ariaChecked = String(get()); b.append(el('i')); return b; }
-const credits = () => el('p', { className: 'credits', innerHTML: 'Clownfisch: Foto von Dmitry Domrin, <a href="https://commons.wikimedia.org/wiki/File:Clownfish_among_anemone_tentacles.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, als Pixelbild bearbeitet.' });
+const credits = () => el('p', { className: 'credits', innerHTML: 'Strand mit Palmen: Foto von Peter Gill, <a href="https://commons.wikimedia.org/wiki/File:Bora_Bora_-_panoramio_-_Peter_Gill.jpeg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/deed.de" target="_blank" rel="noopener">CC BY 3.0</a>, als Pixelbild bearbeitet, mit gezeichnetem Meer und Boot.<br>Clownfisch: Foto von Dmitry Domrin, <a href="https://commons.wikimedia.org/wiki/File:Clownfish_among_anemone_tentacles.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, als Pixelbild bearbeitet.' });
 function settings() {
   const sw = [toggle('Leise Klänge', sound.isOn, sound.setOn), toggle('Stoppuhr', timed, v => { store.setting('timer', v ? '1' : '0'); showClock(); if (cur?.done && !busy) { $('#stage').style.marginBottom = ''; showFinish(); } })];
   if (!cur) return dialog('Einstellungen', ...sw, btn('trash', 'Allen Fortschritt löschen', () => confirmHold('Allen Fortschritt löschen?', 'Alle ausgemalten Bilder werden wieder grau, und die Rekorde verschwinden. Deine Fotos bleiben erhalten.', async () => { await store.clearAll(); toast('Fortschritt gelöscht'); route(); }), 'warn'), credits());
@@ -184,7 +184,7 @@ function route() {
   h === '#foto' ? showPhoto() : h === '#meine' ? showMine() : showGallery(); shelf.scrollTop = scroll[h] || 0;
 }
 addEventListener('hashchange', route);
-for (const [t, n] of [['pagehide', window], ['visibilitychange', document]]) n.addEventListener(t, () => { if (t === 'visibilitychange' && !document.hidden) return run(); pause(); if (saveT) save(); });
+for (const [t, n] of [['pagehide', window], ['visibilitychange', document]]) n.addEventListener(t, () => { if (t === 'visibilitychange' && !document.hidden) return run(); pause(); if (!saveT) return; if (cur) store.keep(cur.id, painter.order, cur.done, elapsed()); save(); });
 addEventListener('pageshow', run);
 addEventListener('keydown', e => {
   if (!cur || cur.done || dlg.open) return; const mid = [painter.W / 2, painter.H / 2], pans = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] };

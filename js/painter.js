@@ -1,12 +1,13 @@
 import { canvas, tones, unpack } from './picture.js';
 const DARK = [88, 80, 122], still = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = t => 1 - (1 - t) ** 3;
+const join = (a, b) => a && b ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : a || b;
 
 // The colouring canvas: view (zoom and pan), wiping, bucket, hint and replay.
 export class Painter {
   constructor(el, on) {
     this.el = el; this.x = el.getContext('2d'); this.on = on; this.ptr = new Map(); this.view = { s: 1, x: 0, y: 0 };
-    this.tool = 'pen'; this.color = 0; this.fx = []; this.rings = [];
+    this.tool = 'pen'; this.color = 0; this.fx = []; this.rings = []; this.touched = [];
     el.addEventListener('pointerdown', e => this.down(e)); el.addEventListener('pointermove', e => this.move(e));
     for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => this.up(e, t));
     el.addEventListener('wheel', e => { e.preventDefault(); if (this.locked) return; const [x, y] = this.pos(e); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .012 : .005)), x, y); }, { passive: false });
@@ -18,7 +19,7 @@ export class Painter {
     this.left = new Array(p.pal.length + 1).fill(0); this.count = [...this.left];
     p.cells.forEach((v, i) => { if (v) { this.count[v]++; if (!this.filled[i]) this.left[v]++; } });
     this.base = canvas(p.w, p.h); this.bx = this.base.getContext('2d'); this.im = this.bx.createImageData(p.w, p.h);
-    this.run = (this.run || 0) + 1; this.fx = []; this.rings = []; this.ptr.clear(); this.mode = null; this.anim = null; this.locked = !!done; this.sprites = null;
+    this.run = (this.run || 0) + 1; this.fx = []; this.rings = []; this.ptr.clear(); this.mode = null; this.anim = null; this.locked = !!done; this.sprites = null; this.last = null; this.touched = [];
     this.t0 = performance.now() + 650; this.pale = done || still.matches ? 1 : 0; // first the grey picture, then the numbers
     this.stale = true; this.resize(true);
   }
@@ -31,7 +32,7 @@ export class Painter {
     const { w, h } = this.p, side = this.W > 700 ? 200 : 28;
     this.fit = Math.min((this.W - side) / w, (this.H - 24) / h); this.max = Math.max(54, this.fit);
     if (fit === true || was) this.view = this.home(); else { this.view.x = this.W / 2 - cx * this.view.s; this.view.y = this.H / 2 - cy * this.view.s; this.clamp(); }
-    this.sprites = null; this.draw(); this.dirty();
+    this.sprites = null; this.last = null; this.draw(); this.dirty();
   }
   home() { const s = this.fit; return { s, x: (this.W - this.p.w * s) / 2, y: (this.H - this.p.h * s) / 2 }; }
   clamp(v = this.view) {
@@ -83,7 +84,7 @@ export class Painter {
       if (!this.moved && this.mode === 'bucket') this.pour(...this.start);
       else if (!this.moved && this.mode === 'pan' && this.view.s < 15) { const s = 24, [x, y] = this.start, v = this.view; this.flyTo((x - v.x) / v.s, (y - v.y) / v.s, s); }
     } else clearTimeout(this.wait);
-    if (!this.ptr.size) { this.mode = null; this.finger = null; } this.dirty();
+    if (!this.ptr.size) { if (this.moved && this.mode !== 'paint') this.last = null; /* one clean drawing after sliding */ this.mode = null; this.finger = null; } this.dirty();
   }
 
   // --- painting -------------------------------------------------------------
@@ -104,7 +105,7 @@ export class Painter {
   }
   fill(k, delay = 0) {
     const v = this.p.cells[k]; if (this.filled[k] || !v) return;
-    this.filled[k] = 1; this.order.push(k); this.left[v]--; this.stale = true; this.fx.push([k, performance.now() + delay]); this.dirty();
+    this.filled[k] = 1; this.order.push(k); this.left[v]--; this.touched.push(k); this.fx.push([k, performance.now() + delay]); this.dirty();
     this.on.fill(k, v);
   }
   pour(x, y) {
@@ -127,7 +128,7 @@ export class Painter {
   }
 
   // --- drawing --------------------------------------------------------------
-  dirty() { if (!this.raf && this.p) this.raf = requestAnimationFrame(t => { this.raf = 0; this.draw(t); }); }
+  dirty() { if (!this.raf && this.p) this.raf = requestAnimationFrame(t => { this.raf = 0; if (t - this.shown < 10) return this.dirty(); this.shown = t; this.draw(t); }); } // at most 60 pictures a second, also on 120 Hz screens
   bake() {
     const { cells } = this.p, d = this.im.data, k = this.pale, done = this.locked;
     for (let i = 0; i < cells.length; i++) { const v = cells[i]; if (!v) continue; const T = this.T[v - 1]; let c;
@@ -139,25 +140,55 @@ export class Painter {
     if (!this.sprites || this.sprites.z !== z) this.sprites = { z };
     return this.sprites[v * 2 + sel] ||= (() => { const c = canvas(z, z), x = c.getContext('2d'); x.strokeStyle = sel ? '#ffffff30' : '#ffffff8c'; x.lineWidth = 1; x.strokeRect(-.5, -.5, z, z); x.fillStyle = sel ? '#fff' : '#716d88'; x.font = `${sel ? 700 : 500} ${z * (v > 9 ? .47 : .54)}px Lexend, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(v, z / 2, z * .54); return c; })();
   }
+  render(g, { s, X, Y }, S, x0, y0, x1, y1) { // paper, picture and numbers inside one rectangle of the sheet
+    const { p, dpr } = this, M = 9 * dpr; if (x1 <= x0 || y1 <= y0) return;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); g.clearRect(x0, y0, x1 - x0, y1 - y0); g.imageSmoothingEnabled = false;
+    const paper = (dy, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(X - M, Y - M + dy, p.w * S + 2 * M, p.h * S + 2 * M, 14 * dpr); g.fill(); }; paper(4 * dpr, '#ebc458'); paper(0, '#fff'); // white sheet under the picture
+    g.drawImage(this.base, X, Y, p.w * S, p.h * S);
+    if (s >= 8 && !this.locked && this.pale > .3) {
+      g.globalAlpha = Math.min(1, (this.pale - .3) / .7) * Math.min(1, (s - 7) / 3); const z = Math.ceil(S), cell = (v, n) => Math.max(0, Math.min(n - 1, v));
+      const c0 = cell(Math.floor((x0 - X) / S) - 1, p.w), c1 = cell(Math.floor((x1 - X) / S) + 1, p.w), r0 = cell(Math.floor((y0 - Y) / S) - 1, p.h), r1 = cell(Math.floor((y1 - Y) / S) + 1, p.h);
+      for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) { const k = j * p.w + i, v = p.cells[k]; if (v && !this.filled[k]) g.drawImage(this.sprite(v, +(v === this.color), z), Math.round(X + i * S), Math.round(Y + j * S)); }
+    }
+    g.restore();
+  }
   draw(t = performance.now()) {
     if (!this.p || !this.W) return; const { x, dpr, p } = this; let more = false;
     if (this.pale < 1) { this.pale = Math.min(1, Math.max(0, (t - this.t0) / 550)); this.stale = true; more = true; }
     if (this.anim) { const { a, b, t: t1, ms } = this.anim, k = ease(Math.min(1, Math.max(0, (t - t1) / ms))), s = a.s * (b.s / a.s) ** k, q = b.s === a.s ? k : (s - a.s) / (b.s - a.s); this.view = { s, x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q }; if (k >= 1) { this.anim = null; this.view = { ...b }; this.on.view?.(); } else more = true; }
-    if (this.stale) this.bake();
-    const { s, x: vx, y: vy } = this.view, S = s * dpr, OX = vx * dpr, OY = vy * dpr;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.el.width, this.el.height); x.imageSmoothingEnabled = false;
-    const M = 9 * dpr, paper = (dy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(OX - M, OY - M + dy, p.w * S + 2 * M, p.h * S + 2 * M, 14 * dpr); x.fill(); }; paper(4 * dpr, '#ebc458'); paper(0, '#fff'); // white sheet under the picture
-    x.drawImage(this.base, OX, OY, p.w * S, p.h * S);
-    if (s >= 8 && !this.locked && this.pale > .3) {
-      x.globalAlpha = Math.min(1, (this.pale - .3) / .7) * Math.min(1, (s - 7) / 3); const z = Math.ceil(S);
-      const c0 = Math.max(0, Math.floor(-vx / s)), c1 = Math.min(p.w - 1, Math.floor((this.W - vx) / s)), r0 = Math.max(0, Math.floor(-vy / s)), r1 = Math.min(p.h - 1, Math.floor((this.H - vy) / s));
-      for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) { const k = j * p.w + i, v = p.cells[k]; if (v && !this.filled[k]) x.drawImage(this.sprite(v, +(v === this.color), z), Math.round(OX + i * S), Math.round(OY + j * S)); }
-      x.globalAlpha = 1;
+    const { s, x: vx, y: vy } = this.view, S = s * dpr, snap = v => this.anim ? v : Math.round(v), W = this.el.width, H = this.el.height;
+    const K = { s, X: snap(vx * dpr), Y: snap(vy * dpr), locked: this.locked }, L = this.last, sheet = this.sheet ||= canvas(W, H), g = this.sx ||= sheet.getContext('2d');
+    if (sheet.width !== W || sheet.height !== H) { sheet.width = W; sheet.height = H; this.last = null; }
+    // Saves battery: the sheet keeps the finished drawing, and only what changed is drawn again.
+    const dx = L ? K.X - L.X : 0, dy = L ? K.Y - L.Y : 0; let area = null;
+    if (this.stale || !this.last || L.s !== s || L.locked !== K.locked || dx % 1 || dy % 1 || Math.abs(dx) >= W || Math.abs(dy) >= H) {
+      if (this.stale) this.bake(); this.render(g, K, S, 0, 0, W, H); area = [0, 0, W, H];
+    } else {
+      if (dx || dy) {
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(sheet, dx, dy); g.globalCompositeOperation = 'source-over'; area = [0, 0, W, H];
+        if (dx) this.render(g, K, S, dx > 0 ? 0 : W + dx, 0, dx > 0 ? dx : W, H); if (dy) this.render(g, K, S, 0, dy > 0 ? 0 : H + dy, W, dy > 0 ? dy : H);
+      }
+      if (this.touched.length) {
+        let a = 1e9, b = 1e9, c = -1, d = -1;
+        for (const k of this.touched) { const i = k % p.w, j = k / p.w | 0; this.bx.fillStyle = p.pal[p.cells[k] - 1]; this.bx.fillRect(i, j, 1, 1); a = Math.min(a, i); b = Math.min(b, j); c = Math.max(c, i); d = Math.max(d, j); }
+        const r = [Math.floor(K.X + a * S) - 1, Math.floor(K.Y + b * S) - 1, Math.ceil(K.X + (c + 1) * S) + 1, Math.ceil(K.Y + (d + 1) * S) + 1]; this.render(g, K, S, ...r); area = join(area, r);
+      }
+    }
+    this.touched = []; this.last = K;
+    // what moves above the sheet: sparkling cells, hint rings and the ring around the finger
+    let over = null; const add = (X, Y, r) => { over = join(over, [Math.floor((X - r) * dpr) - 2, Math.floor((Y - r) * dpr) - 2, Math.ceil((X + r) * dpr) + 2, Math.ceil((Y + r) * dpr) + 2]); };
+    this.fx = this.fx.filter(([k, t1]) => { const a = (t - t1) / 420; if (a >= 1 || (a >= 0 && still.matches)) return false; if (a >= 0) add(vx + (k % p.w + .5) * s, vy + ((k / p.w | 0) + .5) * s, s * .7); return true; });
+    this.rings = this.rings.filter(([X, Y, t1]) => { if (t - t1 >= 2600) return false; add(vx + X * s, vy + Y * s, s * .8 + 42); return true; });
+    const finger = this.touch && this.finger; if (finger) add(...finger, 50);
+    area = join(join(area, over), this.over); this.over = over;
+    if (area) {
+      const a = Math.max(0, area[0]), b = Math.max(0, area[1]), w = Math.min(W, area[2]) - a, h = Math.min(H, area[3]) - b;
+      x.setTransform(1, 0, 0, 1, 0, 0); if (w > 0 && h > 0) { x.clearRect(a, b, w, h); x.drawImage(sheet, a, b, w, h, a, b, w, h); }
     }
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.fx = this.fx.filter(([k, t1]) => { const a = (t - t1) / 420; if (a >= 1) return false; if (a < 0 || still.matches) return a < 0; const X = vx + (k % p.w + .5) * s, Y = vy + ((k / p.w | 0) + .5) * s, q = s * (1 + .35 * Math.sin(a * Math.PI)); x.fillStyle = p.pal[p.cells[k] - 1]; x.fillRect(X - q / 2, Y - q / 2, q, q); x.fillStyle = `rgba(255,255,255,${.65 * (1 - a)})`; x.fillRect(X - q / 2, Y - q / 2, q, q); return true; });
-    this.rings = this.rings.filter(([X, Y, t1]) => { const a = (t - t1) / 2600; if (a >= 1) return false; const pulse = still.matches ? .5 : (a * 3.2) % 1; x.strokeStyle = p.pal[this.color - 1] || '#6b5ce0'; x.lineWidth = 5; x.globalAlpha = 1 - pulse * .8; x.beginPath(); x.arc(vx + X * s, vy + Y * s, s * .8 + 8 + pulse * 30, 0, 7); x.stroke(); x.globalAlpha = 1; return true; });
-    if (this.finger && this.touch) { const [X, Y] = this.finger, R = 46; x.lineWidth = 7; x.strokeStyle = p.pal[this.color - 1] || '#6b5ce0'; x.beginPath(); x.arc(X, Y, R, 0, 7); x.stroke(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.beginPath(); x.arc(X, Y, R - 4.5, 0, 7); x.stroke(); }
+    for (const [k, t1] of this.fx) { const a = (t - t1) / 420; if (a < 0) continue; const X = vx + (k % p.w + .5) * s, Y = vy + ((k / p.w | 0) + .5) * s, q = s * (1 + .35 * Math.sin(a * Math.PI)); x.fillStyle = p.pal[p.cells[k] - 1]; x.fillRect(X - q / 2, Y - q / 2, q, q); x.fillStyle = `rgba(255,255,255,${.65 * (1 - a)})`; x.fillRect(X - q / 2, Y - q / 2, q, q); }
+    for (const [X, Y, t1] of this.rings) { const pulse = still.matches ? .5 : ((t - t1) / 2600 * 3.2) % 1; x.strokeStyle = p.pal[this.color - 1] || '#6b5ce0'; x.lineWidth = 5; x.globalAlpha = 1 - pulse * .8; x.beginPath(); x.arc(vx + X * s, vy + Y * s, s * .8 + 8 + pulse * 30, 0, 7); x.stroke(); x.globalAlpha = 1; }
+    if (finger) { const [X, Y] = finger, R = 46; x.lineWidth = 7; x.strokeStyle = p.pal[this.color - 1] || '#6b5ce0'; x.beginPath(); x.arc(X, Y, R, 0, 7); x.stroke(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.beginPath(); x.arc(X, Y, R - 4.5, 0, 7); x.stroke(); }
     if (more || this.fx.length || this.rings.length) this.dirty();
   }
 }
