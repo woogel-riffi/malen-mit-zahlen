@@ -1,7 +1,7 @@
 import gallery from './pictures.js';
 import icons from './icons.js';
 import { inkOn } from './color.js';
-import { thumb, total, finished, sheet as template } from './picture.js';
+import { thumb, total, finished, mascot, sheet as template } from './picture.js';
 import { Painter } from './painter.js';
 import { logo } from './logo.js';
 import * as store from './store.js';
@@ -21,7 +21,8 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 $$('[data-act=settings]').forEach(b => { b.innerHTML = icons.gear; }); $('.back').innerHTML = icons.back;
 $('[data-tool=wide]').innerHTML = icons.wide; $('[data-tool=bucket]').innerHTML = icons.bucket; $('[data-act=fit]').innerHTML = icons.fit; $('[data-act=hint]').innerHTML = icons.hint;
-tabs.innerHTML = [['#bilder', 'tabPics', 'Bilder'], ['#foto', 'tabPhoto', 'Foto'], ['#meine', 'tabMine', 'Meine Bilder']].map(([h, i, t]) => `<a href="${h}">${icons[i]}${t}</a>`).join('');
+tabs.innerHTML = [['#bilder', '', 'Malen'], ['#foto', 'tabPhoto', 'Foto'], ['#meine', 'tabMine', 'Meine Bilder']].map(([h, i, t]) => `<a href="${h}">${icons[i] || ''}${t}</a>`).join('');
+tabs.firstChild.prepend(mascot(byId('fuchs')));
 
 // --- library ----------------------------------------------------------------
 function card(p) {

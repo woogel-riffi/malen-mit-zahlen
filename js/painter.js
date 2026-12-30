@@ -145,7 +145,9 @@ export class Painter {
     if (this.anim) { const { a, b, t: t1, ms } = this.anim, k = ease(Math.min(1, Math.max(0, (t - t1) / ms))), s = a.s * (b.s / a.s) ** k, q = b.s === a.s ? k : (s - a.s) / (b.s - a.s); this.view = { s, x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q }; if (k >= 1) { this.anim = null; this.view = { ...b }; this.on.view?.(); } else more = true; }
     if (this.stale) this.bake();
     const { s, x: vx, y: vy } = this.view, S = s * dpr, OX = vx * dpr, OY = vy * dpr;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.el.width, this.el.height); x.imageSmoothingEnabled = false; x.drawImage(this.base, OX, OY, p.w * S, p.h * S);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.el.width, this.el.height); x.imageSmoothingEnabled = false;
+    const M = 9 * dpr, paper = (dy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(OX - M, OY - M + dy, p.w * S + 2 * M, p.h * S + 2 * M, 14 * dpr); x.fill(); }; paper(4 * dpr, '#e9b313'); paper(0, '#fff'); // white sheet under the picture
+    x.drawImage(this.base, OX, OY, p.w * S, p.h * S);
     if (s >= 8 && !this.locked && this.pale > .3) {
       x.globalAlpha = Math.min(1, (this.pale - .3) / .7) * Math.min(1, (s - 7) / 3); const z = Math.ceil(S);
       const c0 = Math.max(0, Math.floor(-vx / s)), c1 = Math.min(p.w - 1, Math.floor((this.W - vx) / s)), r0 = Math.max(0, Math.floor(-vy / s)), r1 = Math.min(p.h - 1, Math.floor((this.H - vy) / s));

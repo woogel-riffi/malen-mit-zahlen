@@ -32,3 +32,11 @@ export function sheet(p) { // numbered template with a colour key underneath
   p.pal.forEach((c, i) => { const X = (W - per * q) / 2 + (i % per + .5) * q, Y = p.h * k + 90 + ((i / per | 0) + .45) * q; x.beginPath(); x.arc(X, Y, q * .38, 0, 7); x.fillStyle = c; x.fill(); x.stroke(); x.fillStyle = inkOn(c); x.fillText(i + 1, X, Y + q * .02); });
   return cv;
 }
+// The fox from the app icon, half painted, without background and leaves.
+export function mascot(p, k = 4) {
+  unpack(p); const { w, h, cells } = p, seen = new Set(); let best = [];
+  cells.forEach((v, i) => { if (!v || seen.has(i)) return; const part = [i]; seen.add(i); for (const c of part) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = c % w + a, Y = (c / w | 0) + b, q = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && cells[q] && !seen.has(q)) { seen.add(q); part.push(q); } } if (part.length > best.length) best = part; });
+  const xs = best.map(i => i % w), ys = best.map(i => i / w | 0), x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.max(...xs) - x0 + 1, H = Math.max(...ys) - y0 + 1, n = Math.max(W, H), cv = canvas(n * k, n * k), x = cv.getContext('2d');
+  best.forEach(i => { const X = i % w, Y = i / w | 0; let c = p.pal[cells[i] - 1]; if (X > w * .62 + Y % 3) { const g = 120 + [1, 3, 5].reduce((s, q) => s + parseInt(c.slice(q, q + 2), 16), 0) / 3 * .52 | 0; c = `rgb(${g},${g},${g + 6})`; } x.fillStyle = c; x.fillRect((X - x0 + (n - W >> 1)) * k, (Y - y0 + n - H) * k, k, k); });
+  return cv;
+}
