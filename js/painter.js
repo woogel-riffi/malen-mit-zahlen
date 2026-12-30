@@ -29,7 +29,7 @@ export class Painter {
     const was = !this.W || this.view.s <= this.fit * 1.02, dpr = Math.min(2.5, devicePixelRatio || 1);
     const cx = this.W ? (this.W / 2 - this.view.x) / this.view.s : 0, cy = this.H ? (this.H / 2 - this.view.y) / this.view.s : 0;
     this.W = r.width; this.H = r.height; this.dpr = dpr; this.el.width = Math.round(r.width * dpr); this.el.height = Math.round(r.height * dpr);
-    const { w, h } = this.p, side = this.W > 700 ? 200 : 28;
+    const { w, h } = this.p, side = this.W > 700 && innerWidth > innerHeight ? 200 : 28; // held sideways, the tools stand beside the picture
     this.fit = Math.min((this.W - side) / w, (this.H - 24) / h); this.max = Math.max(54, this.fit);
     if (fit === true || was) this.view = this.home(); else { this.view.x = this.W / 2 - cx * this.view.s; this.view.y = this.H / 2 - cy * this.view.s; this.clamp(); }
     this.sprites = null; this.last = null; this.draw(); this.dirty();
