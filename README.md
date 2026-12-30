@@ -25,3 +25,6 @@ Single-file version: `npm i --no-save esbuild && node tools/build-share.mjs` wri
 
 Photo pictures live in `tools/photo-pictures.json` and are made with `tools/add-photo.mjs` (usage at the top of that file).
 "Kätzchen Blauauge" is based on a photo by AdinaVoicu, CC0: https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg
+"Rennwagen Nummer 25" is based on a photo by Chris Peeters, CC0: https://commons.wikimedia.org/wiki/File:1964_Lotus-Climax_25.jpg
+"Murmeltier" is based on a photo by Bernie, public domain: https://commons.wikimedia.org/wiki/File:Marmota_marmota_sp._05.jpg
+"Clownfisch im Riff" is based on a photo by Dmitry Domrin, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), cropped, recoloured and turned into pixels: https://commons.wikimedia.org/wiki/File:Clownfish_among_anemone_tentacles.jpg The credit also stands in the settings menu and has to stay there.

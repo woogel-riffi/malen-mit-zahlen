@@ -201,7 +201,7 @@ const list = [
     for (const [x, y, c] of [[25, 81, '#ff7fa8'], [30, 80, '#ffd257'], [35, 81, '#ff7fa8']]) g.s(c, e(x, y, 1.9), { m: 1, o: 0, h: 0, d: 0 });
     g.s('#d9cdbf', 'M42 92H58L64 99H36Z', { h: 0, d: 2, o: '#8a7a78' }); for (const [x, c] of [[10, '#7e8bf0'], [17, '#ffd257'], [88, '#ff7fa8']]) { g.l('#235a3c', `M${x} 96V88`, 1.4); g.s(c, star(x, 87, 4.4, .6, 5), { o: 0, h: 0, d: 0 }); g.s(W, e(x, 87, 1.2), { o: 0, h: 0, d: 0 }); }
   } },
-  { id: 'ballon', t: 'Ballonfahrt', c: 'abenteuer', n: 88, ink: '#3a2350', f(g) {
+  { id: 'ballon', old: 1, t: 'Ballonfahrt', c: 'abenteuer', n: 88, ink: '#3a2350', f(g) {
     g.bands(['#6fc3ef', '#8bd2f3', '#a8e0f5', '#c6ecf4', '#e4f5ee', '#fdf3d6'], 0, 78, 2.5);
     const cloud = (x, y, k) => { g.s('#f6fbff', `${e(x, y, 9 * k, 5 * k)}${e(x + 8 * k, y - 3 * k, 7 * k, 6 * k)}${e(x + 16 * k, y, 9 * k, 5 * k)}`, { o: 0, h: 0, d: 2.5, bleed: 1 }); };
     cloud(4, 16, 1); cloud(76, 30, 1.1); cloud(2, 52, .8); cloud(72, 8, .7);
@@ -287,7 +287,7 @@ const list = [
     g.s('#8f5a34', 'M24 90C14 83 18 76 24 80C30 76 34 83 24 90Z', { o: 0, h: 0, d: 0 }); for (const y of [79, 84, 89]) g.l('#8f5a34', `M66 ${y}H${y === 89 ? 76 : 82}`, 1.8);
     g.s('#fbf1e6', e(32, 63, 8, 6), { m: 1, h: 1, d: 2 }); for (const x of [30, 34.500]) g.l('#40272f', `M${x} 64V67.500`, 1.4, { m: 1 });
   } },
-  { id: 'astrokatze', t: 'Astronautenkatze', c: 'abenteuer', n: 84, ink: '#231d4d', f(g) {
+  { id: 'astrokatze', old: 1, t: 'Astronautenkatze', c: 'abenteuer', n: 84, ink: '#231d4d', f(g) {
     g.s('#8d8fb8', r(22, 56, 56, 32, 7), { h: 2, d: 3 });
     g.s('#eceefa', 'M32 62Q12 62 8 80Q12 88 21 84Q24 76 36 78Z', { h: 2, d: 3 }); g.s('#eceefa', 'M68 62Q86 60 95 44Q90 36 82 40Q78 52 64 56Z', { h: 2, d: 3 });
     g.s('#ff8a5c', e(13, 85, 6.500, 6), { h: 1, d: 2 }); g.s('#ff8a5c', e(90, 39, 6.500, 6), { h: 1, d: 2 });
@@ -301,7 +301,7 @@ const list = [
     g.l('#9fb4f0', 'M26 30Q29 17 40 12', 2.2); g.s('#9fb4f0', e(25.500, 36, 1.4, 1.8), { o: 0, h: 0, d: 0 });
     for (const [x, y, q, c] of [[8, 14, 6, '#ffd257'], [92, 12, 4.500, '#8fdcf5'], [6, 52, 4, '#8fdcf5'], [94, 72, 6, '#ffd257'], [90, 94, 3.600, '#ff9fc0']]) g.s(c, star(x, y, q, .4, 4), { o: 0, h: 0, d: 2 });
   } },
-  { id: 'mondkatze', t: 'Katze im Mondschein', c: 'tiere', n: 90, ink: '#17143a', f(g) {
+  { id: 'mondkatze', old: 1, t: 'Katze im Mondschein', c: 'tiere', n: 90, ink: '#17143a', f(g) {
     g.bands(['#25235e', '#30307a', '#404092', '#5650a8', '#7463ba', '#9a7ac6'], 0, 78, 2.5);
     g.s('#ffeaa8', e(56, 36, 30), { o: 0, h: 0, d: 5 }); for (const [x, y, a, b] of [[40, 24, 5, 4], [76, 32, 4, 3.400], [70, 52, 5, 3.600], [36, 44, 3, 2.600]]) g.s('#f0cf80', e(x, y, a, b), { o: 0, h: 0, d: 0 });
     for (const [x, y] of [[8, 10], [18, 28], [92, 10], [10, 48], [94, 52], [26, 6]]) g.s('#fff6c8', star(x, y, 3.200, .36, 4), { o: 0, h: 0, d: 0 });
