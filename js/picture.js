@@ -32,7 +32,7 @@ export function sheet(p) { // numbered template with a colour key underneath
   p.pal.forEach((c, i) => { const X = (W - per * q) / 2 + (i % per + .5) * q, Y = p.h * k + 90 + ((i / per | 0) + .45) * q; x.beginPath(); x.arc(X, Y, q * .38, 0, 7); x.fillStyle = c; x.fill(); x.stroke(); x.fillStyle = inkOn(c); x.fillText(i + 1, X, Y + q * .02); });
   return cv;
 }
-// The fox from the app icon, half painted, without background and leaves.
+// A half painted picture for the tab bar, like the fox on the app icon: largest connected part only, no background.
 export function mascot(p, k = 4) {
   unpack(p); const { w, h, cells } = p, seen = new Set(); let best = [];
   cells.forEach((v, i) => { if (!v || seen.has(i)) return; const part = [i]; seen.add(i); for (const c of part) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = c % w + a, Y = (c / w | 0) + b, q = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && cells[q] && !seen.has(q)) { seen.add(q); part.push(q); } } if (part.length > best.length) best = part; });

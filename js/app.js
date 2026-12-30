@@ -1,5 +1,6 @@
 import gallery from './pictures.js';
 import icons from './icons.js';
+import tabIcons from './tab-icons.js';
 import { inkOn } from './color.js';
 import { thumb, total, finished, mascot, sheet as template } from './picture.js';
 import { Painter } from './painter.js';
@@ -21,8 +22,8 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 $$('[data-act=settings]').forEach(b => { b.innerHTML = icons.gear; }); $('.back').innerHTML = icons.back;
 $('[data-tool=wide]').innerHTML = icons.wide; $('[data-tool=bucket]').innerHTML = icons.bucket; $('[data-act=fit]').innerHTML = icons.fit; $('[data-act=hint]').innerHTML = icons.hint;
-tabs.innerHTML = [['#bilder', '', 'Malen'], ['#foto', 'tabPhoto', 'Foto'], ['#meine', 'tabMine', 'Meine Bilder']].map(([h, i, t]) => `<a href="${h}">${icons[i] || ''}${t}</a>`).join('');
-tabs.firstChild.prepend(mascot(byId('fuchs')));
+tabs.innerHTML = [['#bilder', 'Malen'], ['#foto', 'Foto'], ['#meine', 'Meine Bilder']].map(([h, t]) => `<a href="${h}"><span>${t}</span></a>`).join('');
+[byId('fuchs'), ...tabIcons].forEach((p, i) => tabs.children[i].prepend(mascot(p)));
 
 // --- library ----------------------------------------------------------------
 function card(p) {

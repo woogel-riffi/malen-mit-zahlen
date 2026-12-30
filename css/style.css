@@ -38,11 +38,11 @@ dialog .round { border-color: var(--line); }
 .empty { text-align: center; max-width: 420px; margin: 9vh auto; }
 .empty p { color: #4f4870; margin: 0 0 22px; }
 
-#tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: clamp(8px, 8vw, 110px); background: var(--paper); border-top: 2px solid var(--edge); padding: 12px 12px calc(10px + var(--sb)); }
-#tabs a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; text-align: center; min-width: 96px; white-space: nowrap; padding: 4px 2px; border-radius: 16px; }
-#tabs :is(svg, canvas) { display: block; width: 50px; height: 50px; margin: 0 auto 3px; transition: transform .25s cubic-bezier(.3, 1.7, .5, 1); }
-#tabs a[aria-current] { color: #4a3ab8; font-weight: 700; }
-#tabs a[aria-current] :is(svg, canvas) { transform: translateY(-4px) scale(1.14); }
+#tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: clamp(8px, 8vw, 110px); background: var(--paper); border-top: 2px solid var(--edge); padding: 8px 12px calc(8px + var(--sb)); }
+#tabs a { color: #000; text-decoration: none; text-transform: uppercase; font-size: clamp(12.5px, 3.9vw, 16px); font-weight: 600; letter-spacing: .02em; text-align: center; min-width: 96px; white-space: nowrap; padding: 7px 4px 6px; border-radius: 18px; }
+#tabs canvas { display: block; width: 50px; height: 50px; margin: 0 auto 3px; transition: transform .25s cubic-bezier(.3, 1.7, .5, 1); }
+#tabs a[aria-current] { background: #ffffffa6; }
+#tabs a[aria-current] canvas { transform: scale(1.1); }
 
 /* photo import */
 .import { display: grid; gap: 24px; justify-content: center; }
@@ -116,7 +116,7 @@ dialog p { margin: 2px 2px 8px; color: var(--soft); font-size: 15px; }
 }
 @media (max-height: 480px) { /* phone held sideways */
   #studio { padding-top: 8px; } .tools { bottom: calc(82px + var(--sb)); gap: 8px; } .tool { width: 50px; height: 50px; } .tool svg { width: 32px; }
-  #palette { height: calc(72px + var(--sb)); } .pot { width: 48px; height: 48px; font-size: 18px; } #tabs a { display: flex; align-items: center; gap: 8px; } #tabs :is(svg, canvas) { width: 34px; height: 34px; margin: 0; }
+  #palette { height: calc(72px + var(--sb)); } .pot { width: 48px; height: 48px; font-size: 18px; } #tabs a { display: flex; align-items: center; gap: 8px; } #tabs canvas { width: 34px; height: 34px; margin: 0; }
   .done #stage { margin-bottom: 84px; } #finish { padding-top: 8px; padding-bottom: 10px; } #finish .btn { min-height: 50px; flex: 0 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition-duration: .01s !important; } .hold.on::before { transition-duration: 1.6s !important; } }
