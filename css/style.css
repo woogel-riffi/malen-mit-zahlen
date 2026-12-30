@@ -98,7 +98,6 @@ dialog header { display: flex; justify-content: space-between; align-items: cent
 dialog h2 { margin: 0; font-size: 23px; font-weight: 600; }
 dialog .list { display: grid; gap: 12px; } dialog .btn { width: 100%; justify-content: flex-start; }
 dialog p { margin: 2px 2px 8px; color: var(--soft); font-size: 15px; }
-.credits { font-size: 13px; margin: 4px 2px 0; } .credits a { color: inherit; }
 .switch { justify-content: space-between !important; }
 .switch i { width: 58px; height: 34px; border-radius: 20px; background: #cfcde0; position: relative; transition: background .2s; flex: none; }
 .switch i::after { content: ''; position: absolute; width: 26px; height: 26px; left: 4px; top: 4px; border-radius: 50%; background: #fff; transition: transform .2s; }

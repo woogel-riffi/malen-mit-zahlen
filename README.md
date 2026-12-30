@@ -18,7 +18,7 @@ Colouring by numbers for children from 5 to 10 (and adults), made for tablet and
 | Zoom | Two fingers; a finger on an area without open cells moves the picture |
 | Foto | Turns a photo into a numbered picture in four levels, on the device only |
 | Meine Bilder | Started pictures, new photos and finished pictures |
-| Settings | Leise Klänge and Stoppuhr (both off at first), print an empty picture, start again, delete progress, photo credits |
+| Settings | Leise Klänge and Stoppuhr (both off at first), print an empty picture, start again, delete progress |
 | Stopwatch | Always counts quietly, shows only when switched on, keeps the best time. Pictures painted before it existed count as 30 minutes |
 | Deleting | Needs press and hold, so that small children don't do it by accident |
 
@@ -64,11 +64,11 @@ Node is needed for the tools only. Install the helpers once with `npm i --no-sav
 | Rebuild the app icons | `node tools/build-icons.mjs` |
 | Build the single-file version | `node tools/build-share.mjs` |
 
-Drawn pictures are in `tools/pictures.mjs` (drawing helpers in `tools/engine.mjs`), photo pictures in `tools/photo-pictures.json`. "Strand mit Palmen" was partly drawn by hand and exists only as finished cells there.
+Drawn pictures are in `tools/pictures.mjs` (drawing helpers in `tools/engine.mjs`), photo pictures in `tools/photo-pictures.json`.
 
 ### Release
 
-1. Raise the version in `sw.js` (`malen-v11` becomes `malen-v12`). Without this, installed apps can mix old and new files. New files in `js/` also belong in its list.
+1. Raise the version in `sw.js` (for example `malen-v12` becomes `malen-v13`). Without this, installed apps can mix old and new files. New files in `js/` also belong in its list.
 2. Rebuild the gallery if pictures changed, and test locally.
 3. Commit and push to `main`. GitHub Pages puts it online within a few minutes.
 
@@ -78,15 +78,26 @@ Moving the game to another web address would start everyone with empty progress,
 
 Checked with Chromium at phone and tablet sizes: painting, saving, reloading, stopwatch, offline use. There are no automated tests in this folder. Safari on a real iPhone or iPad has not been tested systematically, and the battery saving was only measured as processor work on a Mac.
 
-## Credits
+## Rights
 
-Font: Lexend, SIL Open Font License (`fonts/LICENSE-Lexend.txt`).
+Nothing in the app needs a visible credit, and it contains no links to other websites.
 
-| Picture | Photo | Licence |
-|---|---|---|
-| Kätzchen Blauauge | [AdinaVoicu](https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg) | CC0 |
-| Rennwagen Nummer 25 | [Chris Peeters](https://commons.wikimedia.org/wiki/File:1964_Lotus-Climax_25.jpg) | CC0 |
-| Clownfisch im Riff | [Dmitry Domrin](https://commons.wikimedia.org/wiki/File:Clownfish_among_anemone_tentacles.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Strand mit Palmen | [Peter Gill](https://commons.wikimedia.org/wiki/File:Bora_Bora_-_panoramio_-_Peter_Gill.jpeg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+- **Drawn pictures:** original drawings made for this game, in `tools/pictures.mjs`.
+- **Photo pictures:** only photos released as CC0 (no conditions), cropped, recoloured and turned into pixels:
+  - Kätzchen Blauauge: [photo by AdinaVoicu](https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg)
+  - Rennwagen Nummer 25: [photo by Chris Peeters](https://commons.wikimedia.org/wiki/File:1964_Lotus-Climax_25.jpg), with changed car colours
+- **Font:** Lexend, SIL Open Font License. `fonts/LICENSE-Lexend.txt` has to travel with the font.
+- **Sounds and icons:** made in code for this game.
 
-All were cropped, recoloured and turned into pixels. In the beach picture, a drawn sea and boat replace the mountain. The two CC BY credits also stand in the settings menu and have to stay there.
+Rules for new pictures: draw them, or use CC0 or public domain photos. No CC BY or ShareAlike. No brand names, logos, sponsor lettering, known characters or recognisable people.
+
+## If it becomes an App Store app
+
+Not started. Already fine: no tracking, ads, accounts, purchases or outside links, and everything works offline. Still to do:
+
+- Apple Developer Program, Xcode, a small iOS app around the game, and a test on real devices
+- Connect photo choice, saving, sharing and printing to iOS
+- Remove the pictures marked `old: 1`; they exist only for children who already painted them (the ids `ferrari` and `corvette` are still brand names)
+- A distinctive app name, privacy policy, age rating, and a parental gate for anything that leaves the app
+- Something beyond the website, such as Apple Pencil or iCloud, because Apple rejects repackaged websites
+- A way to bring progress over from the home screen app

@@ -328,7 +328,7 @@ const list = [
     g.s(W, e(26, 58, 11, 11), { m: 1, h: 0, d: 0 }); g.s('#15241d', e(28, 59, 5.4, 6.4), { m: 1, o: 0, h: 0, d: 0 }); for (const x of [26, 70]) g.s(W, r(x, 54, 3.2, 3.6), { o: 0, h: 0, d: 0 });
     g.s('#ff9f9f', e(40, 67, 3, 2), { m: 1, o: 0, h: 0, d: 0 }); smile(g, 62, 5, 4, '#15241d', 2.4);
   } },
-  { id: 'ferrari', old: 1, t: 'Roter Ferrari', c: 'abenteuer', n: 96, ink: '#3d0a16', f(g) {
+  { id: 'ferrari', old: 1, t: 'Roter Sportwagen', c: 'abenteuer', n: 96, ink: '#3d0a16', f(g) {
     // low wedge with side slats and a rear wing, facing left
     g.s('#e3242f', 'M87 37H94L97 50H84Z', { h: 0, d: 2 });
     g.s('#e3242f', 'M1 60Q1 56 7 54L29 47.500L42 38Q45 36 50 36H57Q62 36 67 38.500L83 46L96 46.500Q99 47 99 51V62Q99 66 95 66H5Q1 66 1 63Z', { h: 2, d: 4 });
@@ -346,7 +346,7 @@ const list = [
       g.s('#6d7488', star(x, 63.500, 6, .3, 5, 90), { o: 0, h: 0, d: 0 }); g.s('#ffd23c', e(x, 63.500, 1.500), { o: 0, h: 0, d: 0 });
     }
   } },
-  { id: 'corvette', old: 1, t: 'Corvette am Strand', c: 'abenteuer', n: 96, ink: '#123a3c', f(g) {
+  { id: 'corvette', old: 1, t: 'Cabrio am Strand', c: 'abenteuer', n: 96, ink: '#123a3c', f(g) {
     g.bands(['#c86fb0', '#e67d9c', '#f98f82', '#ffa871', '#ffc06a'], 0, 47, 1.500);
     g.s('#fff2b0', e(66, 40, 15), { o: 0, h: 0, d: 0 });
     for (const [x, y, w] of [[34, 10, 22], [84, 9, 16], [40, 24, 13]]) { g.s('#ffd9d9', r(x - w / 2, y, w, 3.400, 1.600), { o: 0, h: 0, d: 0 }); g.s('#ffd9d9', r(x - w / 4, y - 2.600, w / 2.400, 3.400, 1.600), { o: 0, h: 0, d: 0 }); }
@@ -438,6 +438,63 @@ const list = [
     g.s('#c9d3e4', r(11.500, 79, 77, 7, 3), { h: 2, d: 2 }); g.s('#f39ab0', r(24, 82, 14, 1.200), { m: 1, o: 0, h: 0, d: 0 });
     g.s('#fff3d6', r(42.500, 78, 15, 7.500, 1), { h: 0, d: 0 }); g.s('#ff9c62', r(46, 81, 8, 1.600), { o: 0, h: 0, d: 0 });
     g.s('#8a93ab', r(33, 86, 6, 3, 1), { m: 1, h: 0, d: 0 });
+  } },
+  { id: 'palmenstrand', t: 'Strand mit Palmen', c: 'natur', n: 96, ink: '#16324a', f(g) {
+    const flat = { o: 0, h: 0, d: 0, bleed: 1 };
+    g.bands(['#3f95df', '#6fb9ee', '#98d2f5', '#c6e9fa'], 0, 50, 1.6);
+    for (const [x, y, k] of [[16, 14, 1.1], [42, 30, .8], [8, 37, .7]]) { g.s('#ffffff', e(x, y, 9 * k, 4 * k) + e(x - 7 * k, y + 2 * k, 7 * k, 3 * k) + e(x + 8 * k, y + 2 * k, 8 * k, 3 * k), { o: 0, h: 0, d: 2, bleed: 1 }); }
+    g.bands(['#11759c', '#1298ab', '#22b8b8', '#4fd3c6', '#8beada'], 50, 86, .8);
+    for (const [x, y, w] of [[4, 54, 8], [38, 53, 7], [54, 57, 6], [2, 62, 6], [47, 64, 8], [6, 76, 9], [38, 77, 7], [55, 72, 5], [22, 81, 8]]) g.l('#d6faf0', `M${x} ${y}h${w}`, 1.1);
+    // beach with foam
+    g.s('#ffffff', 'M-2 91Q18 84 36 85Q56 86 66 76Q76 68 102 67V102H-2Z', flat); g.s('#e9c78c', 'M-2 93Q18 86.500 37 87.500Q58 88 68 78Q78 70 102 69V102H-2Z', flat);
+    g.s('#ffe9b8', 'M-2 95Q18 88.500 38 89.500Q60 90 70 80Q80 72 102 71V102H-2Z', flat);
+    for (const [x, y, w] of [[14, 95, 10], [48, 94, 9], [76, 86, 10], [88, 95, 9], [64, 98, 8]]) g.l('#f3d090', `M${x} ${y}q${w / 2} -1.500 ${w} 0`, 1.2);
+    // boat
+    g.s('#1298ab', e(27, 73.500, 18, 2.400), flat);
+    g.s('#7a4a2c', 'M8 62H46L43 67H12Z', { h: 0, d: 0 }); for (const x of [17, 26, 35]) g.s('#c98d56', r(x, 62.500, 4, 3), { o: 0, h: 0, d: 0 });
+    g.s('#ffffff', 'M4 59Q8 63 14 64.500H47Q46 71 41 74H15Q7 70 4 59Z', { h: 0, d: 3 }); g.s('#ee4b4b', 'M0 58H52V66.800H14Q8 65 4 59Z', { clip: 1 }); g.s('#11759c', r(0, 71, 60, 5), { clip: 1 });
+    // palms
+    const trunk = d => { g.s('#a9744a', d, { h: 2, d: 3 }); for (let y = 18; y < 84; y += 4) g.l('#74482e', `M50 ${y}q25 3 50 0`, 1, { clip: 1 }); };
+    const leaf = (x, y, X, Y, b, c) => { // a feathered leaf from the crown to its tip
+      const mx = (x + X) / 2, my = (y + Y) / 2 - b, n = 7, at = t => [(1 - t) ** 2 * x + 2 * t * (1 - t) * mx + t * t * X, (1 - t) ** 2 * y + 2 * t * (1 - t) * my + t * t * Y], side = q => { let d = ''; for (let i = 1; i <= n; i++) { const a = at((i - .5) / n), z = at(Math.min(1, (i + .3) / n)), w = 9 * Math.sin(Math.PI * (.16 + .74 * i / n)); d += `L${(z[0] + (q ? 1.5 : 0) * Math.sign(X - x)).toFixed(1)} ${(z[1] + (q ? w : -w * .32)).toFixed(1)}L${a[0].toFixed(1)} ${(a[1] + (q ? w * .45 : -.4)).toFixed(1)}`; } return d; };
+      g.s(c, `M${x} ${y}` + side(0) + `L${X} ${Y}L${x} ${y}Z` + `M${x} ${y}` + side(1) + `L${X} ${Y}L${x} ${y}Z`, { o: 0, h: 1, d: 2, bleed: 1 }); g.l('#b9e06a', `M${x} ${y}Q${mx} ${my} ${x + (X - x) * .8} ${y + (Y - y) * .8 - b * .32}`, 1); };
+    const crown = (x, y, k, far) => { const G = far ? ['#2c7d4a', '#24693f'] : ['#3fa34d', '#2f8a48'];
+      for (const [X, Y, b, i] of [[-15, -14, 6, 1], [14, -15, 6, 1], [5, -20, 3, 1], [-4, -19, 3, 0], [-27, -3, 9, 0], [26, -4, 9, 0], [-23, 13, 12, 1], [22, 13, 12, 1], [-10, 19, 7, 0], [11, 19, 7, 0]]) leaf(x, y, x + X * k, y + Y * k, b * k, G[i]);
+      for (const [X, Y] of [[-2.500, 2], [2, 3]]) g.s('#8a5230', e(x + X, y + Y, 2.600 * k + .4), { h: 1, d: 1 }); };
+    g.s('#2f8a48', e(97, 68, 13, 9) + e(84, 72, 9, 6), { h: 2, d: 4, bleed: 1 }); g.s('#5dbb4f', e(92, 64, 3, 2) + e(83, 70, 3, 1.500) + e(98, 70, 3, 2), { clip: 1 });
+    trunk('M74 77Q84 54 88 32L91 33Q89 56 80 79Z'); crown(89, 32, .8, 1);
+    trunk('M84 86Q74 58 60 27L64 25.500Q81 54 92 85Z'); crown(62, 25, 1);
+    // on the sand
+    g.s('#ff7d5c', star(56, 94, 6, .5, 5, -80), { h: 1, d: 1 }); g.s('#ffb3c1', 'M24 97Q25 91 30 91Q35 91 36 97Q30 99.500 24 97Z', { h: 1, d: 1 }); for (const x of [27.500, 30, 32.500]) g.l('#e0708e', `M30 98L${x} 92.500`, .9);
+  } },
+  { id: 'riff-clownfisch', t: 'Clownfisch im Riff', c: 'tiere', n: 96, ink: '#0d2340', f(g) {
+    const flat = { o: 0, h: 0, d: 0, bleed: 1 };
+    g.bands(['#4fc3e8', '#2fa9dc', '#1f8dca', '#1a72b3', '#175a98', '#14457c'], 0, 100, 2.2);
+    for (const d of ['M14 -2H26L10 60H-8Z', 'M46 -2H54L50 44H38Z', 'M76 -2H90L98 52H82Z']) g.s('#8fdcf2', d, flat);
+    // far reef and a small shoal
+    g.s('#2a5f9e', 'M-2 70Q6 56 16 62Q24 50 34 62Q46 58 52 68Q64 54 74 62Q86 50 102 60V102H-2Z', flat);
+    for (const [x, y] of [[70, 13], [79, 18], [88, 12], [80, 8]]) { g.s('#ffd84a', e(x, y, 3.600, 2.100) + `M${x + 2.600} ${y}L${x + 6} ${y - 2.200}V${y + 2.200}Z`, { o: 0, h: 0, d: 0 }); g.s('#0d2340', r(x - 2.500, y - 1.200, 1.800, 1.800), { o: 0, h: 0, d: 0 }); }
+    for (const [x, y, q] of [[13, 30, 2.600], [17, 22, 1.900], [11, 15, 3]]) { g.s('#d3f4fb', e(x, y, q), { o: 0, h: 0, d: 0 }); g.s('#ffffff', e(x - q * .3, y - q * .3, q * .4), { o: 0, h: 0, d: 0 }); }
+    // corals
+    for (const d of ['M90 88Q88 66 92 50', 'M90 74Q82 66 82 56', 'M91 66Q98 60 98 50', 'M84 63Q78 60 77 53']) g.l('#c22f63', d, 5.400); for (const d of ['M90 88Q88 66 92 50', 'M90 74Q82 66 82 56', 'M91 66Q98 60 98 50', 'M84 63Q78 60 77 53']) g.l('#f2557f', d, 3);
+    g.s('#8a55c9', 'M-2 60Q8 52 14 62Q20 70 14 90H-2Z', { h: 2, d: 4, bleed: 1 }); for (const [x, y] of [[3, 64], [9, 66], [5, 73], [11, 76], [3, 82]]) g.s('#c79bf0', e(x, y, 1.500), { clip: 1 });
+    // anemone behind the fish
+    const arm = (x, y, X, Y, c, t) => { const d = `M${x} ${y}Q${x} ${(y + Y) / 2} ${X} ${Y}`; g.l('#0b6b62', d, 7.200); g.l(c, d, 5); g.s(t, e(X, Y, 2.900), { h: 1, d: 0, o: '#0b6b62' }); };
+    for (const [x, y, X, Y] of [[22, 98, 17, 69], [34, 98, 31, 73], [46, 98, 47, 76], [58, 98, 61, 73], [70, 98, 75, 70], [80, 98, 86, 74]]) arm(x, y, X, Y, '#17998a', '#8cf0c8');
+    // clownfish
+    const O = '#ff8420', B = '#1b1830';
+    g.s(O, 'M74 45Q82 34 92 34Q95 45 91 58Q82 57 74 50Z', { h: 2, d: 3 }); g.s('#ffffff', 'M70 40H79Q77 48 79 56H70Z', { clip: 1 }); g.l(B, 'M80 38Q77 48 80 58', 1.500, { clip: 1 }); g.l(B, 'M92 32Q96 46 91 60', 3, { clip: 1 });
+    g.s(O, 'M34 31Q42 19 51 24Q57 28 62 24Q70 23 72 36L60 42H36Z', { h: 2, d: 2 }); g.l(B, 'M34 30Q42 18 51 23Q57 27 62 23Q71 22 73 37', 2.600, { clip: 1 });
+    g.s(O, 'M50 62Q54 73 64 72Q69 68 68 58Z', { h: 1, d: 3 }); g.l(B, 'M50 63Q54 74 64 73Q70 69 69 58', 2.600, { clip: 1 });
+    g.s(O, 'M14 48Q18 32 38 29Q62 28 79 43Q80 48 79 52Q62 68 40 67Q19 64 14 48Z', { h: 3, d: 3 });
+    for (const [a, w] of [[33, 7.500], [55, 8.500], [74, 4]]) { const d = `M${a} 24Q${a + 5} 48 ${a - 1} 74`; g.l(B, d, w + 3.400, { clip: 1 }); g.l('#ffffff', d, w, { clip: 1 }); }
+    g.s('#ffffff', e(24, 43, 4.600, 5), { h: 0, d: 0 }); g.s(B, e(23.300, 43.600, 2.900, 3.400), { o: 0, h: 0, d: 0 }); g.s('#ffffff', e(22.300, 42, 1.200), { o: 0, h: 0, d: 0 });
+    g.l('#a33d10', 'M15.500 53Q19 57 23 55.500', 1.500); g.s('#ffb0a0', e(25.500, 52, 2.400, 1.500), { o: 0, h: 0, d: 0 });
+    g.s('#ffa53d', 'M43 48Q53 47 54 55Q54 63 46 62Q41 57 43 48Z', { h: 1, d: 2 }); for (const d of ['M45 52Q49 54 50 59', 'M47 50Q51 52 52 56']) g.l(O, d, 1);
+    // anemone in front, and the sea floor
+    for (const [x, y, X, Y] of [[16, 100, 22, 80], [28, 100, 26, 83], [40, 100, 40, 80], [52, 100, 54, 82], [64, 100, 67, 79], [76, 100, 79, 82]]) arm(x, y, X, Y, '#2bbd9c', '#c2ffdc');
+    g.s('#f3d9a0', 'M-2 94Q14 88 30 93Q50 97 70 93Q86 89 102 93V102H-2Z', { o: 0, h: 2, d: 0, bleed: 1 });
+    g.s('#ff7d5c', star(91, 93, 6.5, .5, 5, -70), { h: 1, d: 1 }); g.s('#9fb3cc', e(8, 96, 5, 3), { h: 1, d: 2 });
   } },
 ];
 list.push({ ...list.find(p => p.id === 'fuchs'), id: 'fuchs-klein', old: 0, n: 70 });
