@@ -36,14 +36,21 @@ async function put(s, id, v) {
   catch (e) { try { localStorage.setItem(key(s, id), pack(v)); } catch { throw e; } }
 }
 async function del(s, id) { mem[s].delete(id); forget(key(s, id)); return run(s, 'readwrite', o => o.delete(id)); }
-// progress = { order: Uint16Array of cell indexes in the order they were painted, done, t }
+// progress = { order: Uint16Array of cell indexes in the order they were painted, done, t, ms: painting time }
 export const progress = id => mem.progress.get(id);
-export const saveProgress = (id, order, done) => put('progress', id, { order: Uint16Array.from(order), done, t: Date.now() });
+export const saveProgress = (id, order, done, ms) => put('progress', id, { order: Uint16Array.from(order), done, ms, t: Date.now() });
+// Painted before the game kept time: counts as 30 minutes, which is easy to beat.
+const UNKNOWN = 30 * 60e3;
+export const time = id => { const g = progress(id); return g?.order.length ? g.ms ?? UNKNOWN : 0; };
+const best = id => 'rekord.' + id; // records sit next to the progress
+export const record = id => mem.progress.get(best(id))?.ms ?? (progress(id)?.done ? time(id) : undefined);
+export const saveRecord = (id, ms) => put('progress', best(id), { ms, t: Date.now() });
+export async function restart(id) { const ms = record(id); if (ms !== undefined) await saveRecord(id, ms); await clearProgress(id); }
 export const clearProgress = id => del('progress', id);
 export const clearAll = () => { mem.progress.clear(); backups('progress').forEach(forget); return run('progress', 'readwrite', o => o.clear()); };
 export const photos = () => [...mem.photos.values()].sort((a, b) => b.created - a.created);
 export const savePhoto = p => put('photos', p.id, p);
-export const deletePhoto = async id => { await clearProgress(id); await del('photos', id); };
+export const deletePhoto = async id => { await clearProgress(id); await del('progress', best(id)); await del('photos', id); };
 export const setting = (k, v) => {
   try { if (v === undefined) return localStorage.getItem('mmz.' + k); localStorage.setItem('mmz.' + k, v); } catch { return null; }
 };

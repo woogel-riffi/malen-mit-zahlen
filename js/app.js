@@ -23,7 +23,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 $$('[data-act=settings]').forEach(b => { b.innerHTML = icons.gear; }); $('.back').innerHTML = icons.back;
 $('[data-tool=wide]').innerHTML = icons.wide; $('[data-tool=bucket]').innerHTML = icons.bucket; $('[data-act=fit]').innerHTML = icons.fit; $('[data-act=hint]').innerHTML = icons.hint;
 tabs.innerHTML = [['#bilder', 'Malen'], ['#foto', 'Foto'], ['#meine', 'Meine Bilder']].map(([h, t]) => `<a href="${h}"><span>${t}</span></a>`).join('');
-[byId('fuchs'), ...tabIcons].forEach((p, i) => tabs.children[i].prepend(mascot(p)));
+[byId('fuchs'), ...tabIcons].forEach((p, i) => tabs.children[i].prepend(mascot(p, !i)));
 
 // --- library ----------------------------------------------------------------
 function card(p) {
@@ -35,7 +35,7 @@ function card(p) {
 }
 const section = (title, list) => list.length ? [el('h2', { textContent: title }), el('div', { className: 'grid' }, ...list.map(card))] : [];
 function showGallery() {
-  const list = [...gallery].sort((a, b) => total(a) - total(b));
+  const list = gallery.filter(p => !p.old).sort((a, b) => total(a) - total(b));
   content.replaceChildren(...section('Kleine Bilder', list.filter(p => total(p) < 1700)), ...section('Mittlere Bilder', list.filter(p => total(p) >= 1700 && total(p) < 3400)), ...section('Riesige Bilder', list.filter(p => total(p) >= 3400)));
 }
 function showMine() {
@@ -70,12 +70,24 @@ let cur, saveT, busy;
 const painter = new Painter($('#stage'), { fill: onFill, view: () => { $('[data-act=fit]').disabled = !painter.zoomed; } });
 // Say it once per visit, and only call the storage full when it is.
 let warned = false; const unsaved = e => { if (warned) return; warned = true; toast(e?.name === 'QuotaExceededError' ? 'Der Speicher ist voll. Lösche ein altes Foto, damit wieder gesichert wird.' : `Sichern klappt gerade nicht. Du kannst weitermalen, aber lass die Seite offen. (${e?.name || 'Fehler'})`, 7000); };
-const save = () => { clearTimeout(saveT); saveT = 0; if (cur) store.saveProgress(cur.id, painter.order, cur.done).then(() => { warned = false; }, unsaved); };
+const save = () => { clearTimeout(saveT); saveT = 0; if (cur) store.saveProgress(cur.id, painter.order, cur.done, elapsed()).then(() => { warned = false; }, unsaved); };
+// --- stopwatch: always counts quietly, and shows only when it is switched on ---
+const timed = () => store.setting('timer') === '1', clock = $('.clock'); let ticker, shown = false;
+const elapsed = () => cur.ms + (cur.from ? performance.now() - cur.from : 0);
+const run = () => { if (cur && !cur.done && !cur.from && painter.order.length && !document.hidden) cur.from = performance.now(); };
+const pause = () => { if (cur?.from) { cur.ms = elapsed(); cur.from = 0; saveT ||= 1; } }; // 1: something to save
+const span = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), two = n => String(n).padStart(2, '0'); return (h ? h + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60); };
+function showClock() {
+  clearInterval(ticker); clock.hidden = !timed() || !cur || cur.done; if (clock.hidden) return;
+  clock.classList.toggle('open', shown); clock.ariaPressed = String(shown); clock.innerHTML = icons.clock;
+  if (shown) { const t = el('span'); clock.append(t); const tick = () => { if (cur) t.textContent = span(elapsed()); }; tick(); ticker = setInterval(tick, 200); }
+}
+clock.onclick = () => { shown = !shown; showClock(); };
 function openPicture(p) {
-  const g = store.progress(p.id); cur = { id: p.id, p, done: !!g?.done }; busy = false;
+  const g = store.progress(p.id); cur = { id: p.id, p, done: !!g?.done, ms: store.time(p.id), from: 0 }; busy = false; shown = false; $('#stage').style.marginBottom = '';
   studio.classList.toggle('done', cur.done); $('#finish').hidden = !cur.done; $('#stage').ariaLabel = p.title; setTool('pen');
   painter.open(p, g?.order || [], cur.done); palette.replaceChildren(); $('[data-act=fit]').disabled = true;
-  if (cur.done) return showFinish();
+  run(); showClock(); if (cur.done) return showFinish();
   p.pal.forEach((c, i) => { if (!painter.left[i + 1]) return; const b = el('button', { className: 'pot', type: 'button', textContent: i + 1, onclick: () => { pick(i + 1); sound.select(); } }); b.dataset.n = i + 1; b.style.cssText = `--c:${c};--t:${inkOn(c)}`; palette.append(b); });
   palette.scrollLeft = 0; pick(+palette.firstChild?.dataset.n);
 }
@@ -87,6 +99,7 @@ function pick(n) {
 }
 let ringRaf;
 function onFill(k, n) {
+  run();
   sound.paint((k % cur.p.w) / cur.p.w, (k / cur.p.w | 0) / cur.p.h); saveT ||= setTimeout(save, 700);
   if (!ringRaf) ringRaf = requestAnimationFrame(() => { ringRaf = 0; ring(painter.color); });
   if (painter.left[n]) return;
@@ -96,15 +109,18 @@ function onFill(k, n) {
     if (painter.color === n) { const open = $$('.pot', palette).map(q => +q.dataset.n).filter(q => painter.left[q]); pick(open.find(q => q > n) || open[0]); } }, 750);
 }
 async function complete() {
-  const me = cur; cur.done = true; save(); busy = true; painter.locked = true; studio.classList.add('done'); $('#finish').hidden = true; say(`${cur.p.title} ist fertig`);
+  const me = cur; pause(); const old = store.record(cur.id); cur.done = true; cur.fresh = old === undefined ? 'first' : cur.ms < old ? 'best' : ''; if (cur.fresh) store.saveRecord(cur.id, cur.ms).catch(unsaved); save(); showClock(); busy = true; painter.locked = true; studio.classList.add('done'); $('#finish').hidden = true; say(`${cur.p.title} ist fertig`);
   sound.pictureDone(); await new Promise(r => setTimeout(r, calm() ? 100 : 900)); if (cur !== me) return;
   if (!calm()) { await painter.replay(); if (cur !== me) return; confetti(cur.p.pal); }
   busy = false; showFinish();
 }
 function showFinish() {
   const f = $('#finish'), p = cur.p; f.hidden = false;
-  f.replaceChildren(btn('back', 'Weitere Bilder', () => { location.hash = '#bilder'; }, 'main'), btn('play', 'Film ab', async () => { if (busy) return; busy = true; const me = cur; const ok = await painter.replay(); if (me === cur) busy = false; if (ok && me === cur && !calm()) confetti(p.pal); }), btn('save', 'Bild sichern', () => share(p)), ...(hosted ? [] : [btn('print', 'Drucken', () => print(p, true))]));
+  const t = timed();
+  f.replaceChildren(...(t ? [el('p', { className: 'time' }, el('b', { textContent: 'Zeit ' + span(cur.ms) }), el('span', { textContent: cur.fresh === 'best' ? 'Neuer Rekord!' : 'Rekord ' + span(store.record(cur.id)) }))] : []), btn('back', 'Weitere Bilder', () => { location.hash = '#bilder'; }, 'main'), btn('play', 'Film ab', async () => { if (busy) return; busy = true; const me = cur; const ok = await painter.replay(); if (me === cur) busy = false; if (ok && me === cur && !calm()) confetti(p.pal); }), btn('save', 'Bild sichern', () => share(p)), ...(hosted ? [] : [btn('print', 'Drucken', () => print(p, true))]), ...(t ? [btn('again', 'Nochmal malen', again)] : []));
+  if (t) { $('#stage').style.marginBottom = f.offsetHeight + 'px'; if (cur.fresh === 'best') say('Neuer Rekord'); }
 }
+const again = () => { const p = cur.p; confirmHold('Nochmal malen?', 'Das Bild wird wieder grau. Dein Rekord bleibt.', async () => { clearTimeout(saveT); saveT = 0; await store.restart(p.id); openPicture(p); }, 'Zum Starten gedrückt halten'); };
 const setTool = t => { painter.tool = t; $$('[data-tool]').forEach(b => { b.ariaPressed = String(b.dataset.tool === t); }); };
 $$('[data-tool]').forEach(b => { b.onclick = () => setTool(painter.tool === b.dataset.tool ? 'pen' : b.dataset.tool); });
 $('[data-act=fit]').onclick = () => painter.fly(painter.home()); $('[data-act=hint]').onclick = () => painter.hint();
@@ -137,17 +153,18 @@ function dialog(title, ...kids) {
 }
 dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 $$('[data-act=settings]').forEach(b => { b.onclick = settings; });
+function toggle(text, get, set) { const b = btn('', text, () => { set(!get()); b.ariaChecked = String(get()); }, 'switch'); b.setAttribute('role', 'switch'); b.ariaChecked = String(get()); b.append(el('i')); return b; }
 function settings() {
-  const sw = btn('', 'Leise Klänge', () => { sound.setOn(!sound.isOn()); sw.ariaChecked = String(sound.isOn()); }, 'switch'); sw.setAttribute('role', 'switch'); sw.ariaChecked = String(sound.isOn()); sw.append(el('i'));
-  if (!cur) return dialog('Einstellungen', sw, btn('trash', 'Allen Fortschritt löschen', () => confirmHold('Allen Fortschritt löschen?', 'Alle ausgemalten Bilder werden wieder grau. Deine Fotos bleiben erhalten.', async () => { await store.clearAll(); toast('Fortschritt gelöscht'); route(); }), 'warn'));
-  const p = cur.p, list = [sw]; if (!hosted) list.push(btn('print', 'Leeres Ausmalbild drucken', () => print(p, false)));
-  if (painter.order.length) list.push(btn('again', 'Dieses Bild neu beginnen', () => confirmHold('Neu beginnen?', 'Alle Farben in diesem Bild verschwinden.', async () => { clearTimeout(saveT); saveT = 0; await store.clearProgress(p.id); openPicture(p); })));
+  const sw = [toggle('Leise Klänge', sound.isOn, sound.setOn), toggle('Stoppuhr', timed, v => { store.setting('timer', v ? '1' : '0'); showClock(); if (cur?.done && !busy) { $('#stage').style.marginBottom = ''; showFinish(); } })];
+  if (!cur) return dialog('Einstellungen', ...sw, btn('trash', 'Allen Fortschritt löschen', () => confirmHold('Allen Fortschritt löschen?', 'Alle ausgemalten Bilder werden wieder grau, und die Rekorde verschwinden. Deine Fotos bleiben erhalten.', async () => { await store.clearAll(); toast('Fortschritt gelöscht'); route(); }), 'warn'));
+  const p = cur.p, list = [...sw]; if (!hosted) list.push(btn('print', 'Leeres Ausmalbild drucken', () => print(p, false)));
+  if (painter.order.length) list.push(btn('again', 'Dieses Bild neu beginnen', () => confirmHold('Neu beginnen?', 'Alle Farben in diesem Bild verschwinden.', async () => { clearTimeout(saveT); saveT = 0; await store.restart(p.id); openPicture(p); })));
   if (p.created) list.push(btn('trash', 'Dieses Foto löschen', () => confirmHold('Foto löschen?', 'Das Ausmalbild wird von diesem Gerät entfernt.', async () => { clearTimeout(saveT); saveT = 0; cur = null; await store.deletePhoto(p.id); location.hash = '#meine'; }), 'warn'));
   dialog(p.title, ...list);
 }
 // Pressing and holding protects against curious little fingers.
-function confirmHold(title, text, action) {
-  const b = btn('', 'Zum Löschen gedrückt halten', null, 'hold warn'); let t;
+function confirmHold(title, text, action, label = 'Zum Löschen gedrückt halten') {
+  const b = btn('', label, null, 'hold warn'); let t;
   const start = () => { if (t) return; b.classList.add('on'); t = setTimeout(async () => { dlg.close(); try { await action(); } catch { toast('Das hat nicht geklappt. Versuch es noch einmal.'); } }, 1600); }, stop = () => { clearTimeout(t); t = 0; b.classList.remove('on'); };
   b.onpointerdown = start; b.onpointerup = b.onpointerleave = b.onpointercancel = b.onblur = stop; b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); start(); } }; b.onkeyup = stop; b.oncontextmenu = e => e.preventDefault();
   dialog(title, el('p', { textContent: text }), b, btn('', 'Abbrechen', () => dlg.close())); dlg.onclose = () => { stop(); dlg.onclose = null; };
@@ -158,7 +175,7 @@ let back = '#bilder'; const scroll = {}; let here;
 function route() {
   const h = location.hash || '#bilder', id = h.match(/^#bild-(.+)/)?.[1], p = id && byId(id);
   if (here && !here.startsWith('#bild-')) scroll[here] = shelf.scrollTop;
-  if (cur && (!p || cur.id !== id)) { if (saveT) save(); painter.close(); cur = null; }
+  if (cur && (!p || cur.id !== id)) { pause(); if (saveT) save(); painter.close(); cur = null; showClock(); }
   if (dlg.open) dlg.close(); here = h; shelf.hidden = tabs.hidden = !!p; studio.hidden = !p;
   if (p) return openPicture(p);
   back = h === '#foto' ? '#meine' : h;
@@ -166,7 +183,8 @@ function route() {
   h === '#foto' ? showPhoto() : h === '#meine' ? showMine() : showGallery(); shelf.scrollTop = scroll[h] || 0;
 }
 addEventListener('hashchange', route);
-for (const [t, n] of [['pagehide', window], ['visibilitychange', document]]) n.addEventListener(t, () => { if (saveT) save(); });
+for (const [t, n] of [['pagehide', window], ['visibilitychange', document]]) n.addEventListener(t, () => { if (t === 'visibilitychange' && !document.hidden) return run(); pause(); if (saveT) save(); });
+addEventListener('pageshow', run);
 addEventListener('keydown', e => {
   if (!cur || cur.done || dlg.open) return; const mid = [painter.W / 2, painter.H / 2], pans = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] };
   if (e.key === '+') painter.zoom(1.3, ...mid); else if (e.key === '-') painter.zoom(1 / 1.3, ...mid); else if (e.key === '0') painter.fly(painter.home()); else if (pans[e.key]) painter.pan(...pans[e.key]);

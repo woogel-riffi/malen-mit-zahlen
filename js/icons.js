@@ -1,6 +1,7 @@
 const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const art = d => `<svg viewBox="0 0 48 48" stroke="#4b3f86" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 export default {
+  clock: art('<path fill="#b9b2dc" d="M20 4h8v6h-8z"/><path fill="none" stroke-width="3" d="M37 11l3 3"/><circle cx="24" cy="27" r="17" fill="#ff8fb4"/><circle cx="24" cy="27" r="12" fill="#fff"/><path fill="none" stroke="#6b5ce0" stroke-width="3.4" d="M24 19v8l5 4"/>'),
   back: line('<path d="M15 5l-7 7 7 7"/>'), close: line('<path d="M6 6l12 12M18 6L6 18"/>'), tick: line('<path stroke-width="3.4" d="M5 13l5 5 9-11"/>'),
   gear: line('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/>'),
   play: line('<path d="M7 5l12 7-12 7z" fill="currentColor"/>'), save: line('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'), print: line('<path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/>'),

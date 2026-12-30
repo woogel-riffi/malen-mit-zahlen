@@ -41,8 +41,7 @@ dialog .round { border-color: var(--line); }
 #tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: clamp(8px, 8vw, 110px); background: var(--paper); border-top: 2px solid var(--edge); padding: 8px 12px calc(8px + var(--sb)); }
 #tabs a { color: #000; text-decoration: none; text-transform: uppercase; font-size: clamp(12.5px, 3.9vw, 16px); font-weight: 600; letter-spacing: .02em; text-align: center; min-width: 96px; white-space: nowrap; padding: 7px 4px 6px; border-radius: 18px; }
 #tabs canvas { display: block; width: 50px; height: 50px; margin: 0 auto 3px; transition: transform .25s cubic-bezier(.3, 1.7, .5, 1); }
-#tabs a[aria-current] { background: #ffffffa6; }
-#tabs a[aria-current] canvas { transform: scale(1.1); }
+#tabs a[aria-current] canvas { transform: scale(1.2); }
 
 /* photo import */
 .import { display: grid; gap: 24px; justify-content: center; }
@@ -71,6 +70,8 @@ legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
 #stage { flex: 1; min-height: 0; width: 100%; touch-action: none; display: block; }
 .back, .gear { position: absolute; z-index: 2; top: calc(14px + var(--st)); }
 .back { left: calc(18px + var(--sl)); } .gear { right: calc(18px + var(--sr)); }
+.clock { position: absolute; z-index: 2; top: calc(14px + var(--st)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; min-width: 56px; padding: 0 7px; border-radius: 28px; background: var(--card); border: 2px solid var(--edge); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; }
+.clock svg { width: 38px; height: 38px; flex: none; } .clock.open { padding-right: 18px; }
 .tools { position: absolute; z-index: 2; bottom: calc(114px + var(--sb)); display: grid; gap: 14px; }
 .left { left: calc(18px + var(--sl)); } .right { right: calc(18px + var(--sr)); }
 .tool { width: 62px; height: 62px; border-radius: 50%; background: var(--card); border: 2.5px solid var(--edge); display: grid; place-items: center; transition: background .15s, border-color .15s, opacity .2s; }
@@ -85,6 +86,7 @@ legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
 .pot[aria-pressed=true] { transform: scale(1.17); margin: 0 5px; } .pot[aria-pressed=true]::before { opacity: 1; }
 .pot svg { width: 32px; }
 .pot.gone { width: 0; opacity: 0; margin: 0 -6px; transform: scale(0); }
+#finish .time { flex: 1 0 100%; margin: 0; display: flex; justify-content: center; align-items: baseline; gap: 12px; white-space: nowrap; font-size: clamp(14px, 4.6vw, 18px); } .time b { font-size: clamp(20px, 6.6vw, 26px); } .time span { font-weight: 600; }
 #finish { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 18px calc(18px + var(--sr)) calc(20px + var(--sb)) calc(18px + var(--sl)); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; animation: rise .5s cubic-bezier(.2, 1.2, .4, 1); }
 .done .tools, .done #palette { display: none; } .done #stage { margin-bottom: calc(110px + var(--sb)); }
 @keyframes rise { from { transform: translateY(100%); } }
@@ -111,11 +113,12 @@ dialog p { margin: 2px 2px 8px; color: var(--soft); font-size: 15px; }
   #tabs { gap: 0; } #tabs a { flex: 1; min-width: 0; }
   #shelf { padding-left: 16px; padding-right: 16px; } .grid { gap: 13px; } .card { border-radius: 18px; }
   .round { width: 50px; height: 50px; } .tool { width: 56px; height: 56px; } .left { left: 12px; } .right { right: 12px; } .back { left: 12px; } .gear { right: 12px; }
+  .clock { height: 50px; min-width: 50px; padding: 0 5px; } .clock.open { padding-right: 16px; }
   .tools { gap: 10px; } #palette { gap: 10px; } .pot { width: 56px; height: 56px; }
   #finish .btn { flex: 1 1 42%; padding: 8px 10px; font-size: 16px; } .done #stage { margin-bottom: calc(176px + var(--sb)); }
 }
 @media (max-height: 480px) { /* phone held sideways */
-  #studio { padding-top: 8px; } .tools { bottom: calc(82px + var(--sb)); gap: 8px; } .tool { width: 50px; height: 50px; } .tool svg { width: 32px; }
+  #studio { padding-top: 8px; } .clock, .clock.open { left: calc(18px + var(--sl)); top: 78px; transform: none; flex-direction: column; gap: 0; width: 56px; height: auto; min-height: 50px; padding: 4px 0; font-size: 15px; } #finish .time { font-size: 16px; } #finish .time b { font-size: 20px; } .tools { bottom: calc(82px + var(--sb)); gap: 8px; } .tool { width: 50px; height: 50px; } .tool svg { width: 32px; }
   #palette { height: calc(72px + var(--sb)); } .pot { width: 48px; height: 48px; font-size: 18px; } #tabs a { display: flex; align-items: center; gap: 8px; } #tabs canvas { width: 34px; height: 34px; margin: 0; }
   .done #stage { margin-bottom: 84px; } #finish { padding-top: 8px; padding-bottom: 10px; } #finish .btn { min-height: 50px; flex: 0 1 auto; }
 }
