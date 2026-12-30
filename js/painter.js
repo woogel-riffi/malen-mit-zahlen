@@ -1,12 +1,13 @@
 import { canvas, tones, unpack } from './picture.js';
 const DARK = [88, 80, 122], still = matchMedia('(prefers-reduced-motion: reduce)');
+const RESTING = 600; // ms
 const ease = t => 1 - (1 - t) ** 3;
 const join = (a, b) => a && b ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : a || b;
 
 // The colouring canvas: view (zoom and pan), wiping, bucket, hint and replay.
 export class Painter {
   constructor(el, on) {
-    this.el = el; this.x = el.getContext('2d'); this.on = on; this.ptr = new Map(); this.view = { s: 1, x: 0, y: 0 };
+    this.el = el; this.x = el.getContext('2d'); this.on = on; this.ptr = new Map(); this.still = new Map(); this.view = { s: 1, x: 0, y: 0 };
     this.tool = 'pen'; this.color = 0; this.fx = []; this.rings = []; this.touched = [];
     el.addEventListener('pointerdown', e => this.down(e)); el.addEventListener('pointermove', e => this.move(e));
     for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => this.up(e, t));
@@ -53,7 +54,11 @@ export class Painter {
   down(e) {
     if (!this.p || this.locked || e.button > 0) return;
     e.preventDefault(); try { this.el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    const [x, y] = this.pos(e); this.ptr.set(e.pointerId, [x, y]); this.touch = e.pointerType !== 'mouse';
+    const [x, y] = this.pos(e), now = performance.now();
+    // A finger that has not moved for a while does not count: a thumb holding the tablet, or one whose lifting iOS never reported.
+    // Otherwise every new touch would be the second finger of a zoom, and painting would be stuck.
+    for (const id of this.ptr.keys()) if (now - this.still.get(id)[2] > RESTING) { this.ptr.delete(id); clearTimeout(this.wait); this.finger = null; }
+    this.ptr.set(e.pointerId, [x, y]); this.still.set(e.pointerId, [x, y, now]); this.touch = e.pointerType !== 'mouse';
     if (this.pale < 1) this.t0 = 0;
     if (this.ptr.size > 1) { clearTimeout(this.wait); this.mode = 'pinch'; this.finger = null; this.dirty(); return; }
     this.anim = null; this.start = [x, y]; this.moved = false; this.at = [x, y];
@@ -65,7 +70,8 @@ export class Painter {
   }
   begin() { clearTimeout(this.wait); if (this.mode !== 'hold') return; this.mode = 'paint'; this.finger = this.at; this.stroke(...this.start, ...this.at); }
   move(e) {
-    const o = this.ptr.get(e.pointerId); if (!o || !this.p) return; const [x, y] = this.pos(e);
+    const o = this.ptr.get(e.pointerId); if (!o || !this.p) return; const [x, y] = this.pos(e), q = this.still.get(e.pointerId);
+    if (Math.hypot(x - q[0], y - q[1]) > 8) this.still.set(e.pointerId, [x, y, performance.now()]);
     if (this.mode === 'pinch' && this.ptr.size >= 2) {
       const [a, b] = [...this.ptr.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]), m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       this.ptr.set(e.pointerId, [x, y]); const [c, d] = [...this.ptr.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]), m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];

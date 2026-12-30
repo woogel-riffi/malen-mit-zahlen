@@ -15,7 +15,7 @@ Colouring by numbers for children from 5 to 10 (and adults), made for tablet and
 | Feature | Detail |
 |---|---|
 | Tools | Wide brush, bucket (fills connected cells), light bulb (flies to an open cell), whole picture |
-| Zoom | Two fingers; a finger on an area without open cells moves the picture |
+| Zoom | Two fingers. A finger that has not moved for 0.6 seconds no longer counts when a new one lands, so a resting thumb cannot block painting; a finger on an area without open cells moves the picture |
 | Foto | Turns a photo into a numbered picture in four levels, on the device only |
 | Meine Bilder | Started pictures, new photos and finished pictures |
 | Settings | Leise Klänge and Stoppuhr (both off at first), print an empty picture, start again, delete progress |
