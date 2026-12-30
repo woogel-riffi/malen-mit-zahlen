@@ -146,7 +146,7 @@ export class Painter {
     if (this.stale) this.bake();
     const { s, x: vx, y: vy } = this.view, S = s * dpr, OX = vx * dpr, OY = vy * dpr;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.el.width, this.el.height); x.imageSmoothingEnabled = false;
-    const M = 9 * dpr, paper = (dy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(OX - M, OY - M + dy, p.w * S + 2 * M, p.h * S + 2 * M, 14 * dpr); x.fill(); }; paper(4 * dpr, '#e9b313'); paper(0, '#fff'); // white sheet under the picture
+    const M = 9 * dpr, paper = (dy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(OX - M, OY - M + dy, p.w * S + 2 * M, p.h * S + 2 * M, 14 * dpr); x.fill(); }; paper(4 * dpr, '#ebc458'); paper(0, '#fff'); // white sheet under the picture
     x.drawImage(this.base, OX, OY, p.w * S, p.h * S);
     if (s >= 8 && !this.locked && this.pale > .3) {
       x.globalAlpha = Math.min(1, (this.pale - .3) / .7) * Math.min(1, (s - 7) / 3); const z = Math.ceil(S);
